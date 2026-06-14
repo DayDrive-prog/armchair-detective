@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>安楽椅子探偵の事件簿 - 美術室の消えた黄昏</title>
+  <!-- Google Fonts: Montserrat, Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- 事前適性テスト画面 (初期表示) -->
+    <div id="pre-test-overlay" class="pre-test-overlay">
+      <div class="pre-test-box">
+        <span class="pre-test-subtitle">Armchair Detective Setup</span>
+        <h2 class="pre-test-title">探偵適性検査</h2>
+        <p class="pre-test-intro">
+          先生、捜査を開始する前に、こちらの「探偵登録カード」にご記入ください。<br>
+          あなたの思考の理想像を測るための簡単な質問です。
+        </p>
+
+        <form id="pre-test-form">
+          <!-- 質問1 -->
+          <div class="question-group">
+            <p class="question-text">Q1. 捜査において、あなたが最も信頼する武器はどちらですか？</p>
+            <div class="slider-container">
+              <span class="slider-labelleft">物理的証拠</span>
+              <input type="range" min="1" max="5" value="3" class="pre-slider" id="q1-range">
+              <span class="slider-labelright">人間の心</span>
+            </div>
+          </div>
+
+          <!-- 質問2 -->
+          <div class="question-group">
+            <p class="question-text">Q2. 犯人の動機が同情できる悲しいものだった場合、どうするべきだと思いますか？</p>
+            <div class="slider-container">
+              <span class="slider-labelleft">法に従い厳罰</span>
+              <input type="range" min="1" max="5" value="3" class="pre-slider" id="q2-range">
+              <span class="slider-labelright">情状酌量を考慮</span>
+            </div>
+          </div>
+
+          <!-- 質問3 -->
+          <div class="question-group">
+            <p class="question-text">Q3. ご自身の「推理の直感」をどれほど信じていますか？</p>
+            <div class="slider-container">
+              <span class="slider-labelleft">裏を取るまで信じない</span>
+              <input type="range" min="1" max="5" value="3" class="pre-slider" id="q3-range">
+              <span class="slider-labelright">直感で即行動する</span>
+            </div>
+          </div>
+
+          <button type="submit" class="start-game-btn">登録を完了し、捜査を開始する</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ヘッダーエリア -->
+    <header class="main-header">
+      <div class="header-title-area">
+        <span class="header-subtitle">Armchair Detective AI</span>
+        <h1 class="header-title">美術室の消えた黄昏</h1>
+      </div>
+      <div class="api-key-container" id="api-key-container" style="display: none;">
+        <label for="api-key-input">Gemini API Key (テスト用):</label>
+        <input type="password" id="api-key-input" placeholder="Enter API Key" />
+        <button id="save-key-btn">Save</button>
+      </div>
+    </header>
+
+    <!-- スマホ用タブバー (スマホ表示時のみ出現) -->
+    <div class="mobile-tabs-bar" id="mobile-tabs-bar">
+      <button id="tab-board-btn" class="tab-btn active">
+        捜査資料ボード
+        <span class="tab-badge" id="board-badge" style="display: none;"></span>
+      </button>
+      <button id="tab-chat-btn" class="tab-btn">AI助手との対話</button>
+    </div>
+
+    <!-- メインコンテンツ (左右分割) -->
+    <main class="main-content">
+      
+      <!-- 左ペイン: 捜査ボード (Investigation Board) -->
+      <section class="board-pane" id="board-pane">
+        <h2 class="pane-title">捜査資料ボード</h2>
+        
+        <div class="board-sections">
+          <!-- 事件概要 -->
+          <div class="board-card case-summary-card" id="case-summary-card">
+            <h3>事件の概要</h3>
+            <p id="case-summary-text">情報を読み込み中...</p>
+          </div>
+
+          <!-- 容疑者リスト -->
+          <div class="board-group">
+            <h3>容疑者たち</h3>
+            <div class="suspects-list" id="suspects-list">
+              <!-- JSで動的に挿入されます -->
+            </div>
+          </div>
+
+          <!-- 収集した証拠・証言 -->
+          <div class="board-group">
+            <h3>収集した証拠・新証言 (<span id="evidence-count">0</span> / 6)</h3>
+            <div class="evidence-list" id="evidence-list">
+              <div class="no-evidence-placeholder" id="no-evidence-placeholder">
+                まだ決定的な証拠や新証言は見つかっていません。AI助手に指示を出して現場を捜査させてください。
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右ペイン: チャットターミナル (Chat Terminal) -->
+      <section class="chat-pane" id="chat-pane">
+        <div class="chat-header">
+          <div class="assistant-status">
+            <span class="status-indicator online"></span>
+            <span class="status-text">AI助手 (現場待機中)</span>
+          </div>
+          <button id="solve-btn" class="solve-btn">真相を告発する</button>
+        </div>
+
+        <!-- チャットメッセージ表示エリア -->
+        <div class="chat-messages" id="chat-messages">
+          <div class="message system-message">
+            <div class="message-content">
+              <div class="system-message-title">安楽椅子探偵の心得</div>
+              <p class="system-message-body">
+                現場へ赴くことなく 書斎の椅子からAI助手に捜査を指示せよ<br>
+                例：「〇〇（場所）の捜査」「〇〇（容疑者）への尋問」など<br>
+                証拠が揃い真相に辿り着いた時 「真相を告発する」より犯人と動機、トリックを暴け
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- チャット入力エリア -->
+        <div class="chat-input-area">
+          <textarea id="chat-input" placeholder="助手に捜査の指示を送る..." rows="1"></textarea>
+          <button id="send-btn" class="send-btn">送信</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 診断結果リザルト画面 (初期非表示) -->
+    <div id="result-overlay" class="result-overlay">
+      <div class="result-box">
+        <h2 class="result-box-title">探偵能力診断書</h2>
+        
+        <div class="detective-profile">
+          <span class="profile-label">あなたの探偵タイプ (二つ名)</span>
+          <div class="profile-title" id="result-detective-title">読み込み中...</div>
+          <p class="profile-eval" id="result-detective-eval">読み込み中...</p>
+        </div>
+
+        <!-- ステータスパラメータ -->
+        <div class="stats-container">
+          <h3>能力パラメータ</h3>
+          <div class="stat-row">
+            <span class="stat-name">観察力 (物証の発見)</span>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-observation" style="width: 0%"></div></div>
+            <span class="stat-val" id="val-observation">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">論理力 (告発の正確さ)</span>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-logic" style="width: 0%"></div></div>
+            <span class="stat-val" id="val-logic">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">尋問力 (容疑者への追及)</span>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-interrogation" style="width: 0%"></div></div>
+            <span class="stat-val" id="val-interrogation">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">効率性 (手数の少なさ)</span>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-efficiency" style="width: 0%"></div></div>
+            <span class="stat-val" id="val-efficiency">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">慎重さ (告発までの準備)</span>
+            <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-prudence" style="width: 0%"></div></div>
+            <span class="stat-val" id="val-prudence">0</span>
+          </div>
+        </div>
+
+        <!-- プレイのスタッツ比較 -->
+        <div class="play-stats">
+          <h3>捜査スタッツと他者比較</h3>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-box-label">あなたの総手数</span>
+              <span class="stat-box-val" id="stat-turns">0回</span>
+              <span class="stat-box-compare" id="stat-turns-compare">平均: 14.2回</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">捜査所要時間</span>
+              <span class="stat-box-val" id="stat-duration">0秒</span>
+              <span class="stat-box-compare" id="stat-duration-compare">平均: 8分45秒</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-label">告発のやり直し</span>
+              <span class="stat-box-val" id="stat-failed">0回</span>
+              <span class="stat-box-compare" id="stat-failed-compare">平均: 0.8回</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SNSシェアエリア -->
+        <div class="share-area">
+          <p>診断結果をSNSでシェアしましょう！</p>
+          <textarea id="share-text" readonly rows="4"></textarea>
+          <div class="share-actions">
+            <button id="share-x-btn" class="btn-primary" style="background: linear-gradient(135deg, #1da1f2, #0d8bd9);">X (Twitter) でポスト</button>
+            <button id="copy-share-btn" class="btn-secondary">結果をコピー</button>
+            <button id="retry-btn" class="btn-secondary">もう一度挑戦</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 告発モーダル -->
+  <div class="modal-overlay" id="solve-modal">
+    <div class="modal-content">
+      <h2 class="modal-title">真相の告発</h2>
+      <p class="modal-description">
+        集まった証拠から導き出したあなたの推理を、助手に説明してください。
+      </p>
+      
+      <div class="form-group">
+        <label for="accuse-killer">1. 犯人は誰ですか？</label>
+        <select id="accuse-killer">
+          <option value="">-- 選択してください --</option>
+          <option value="yuuto">ユウト</option>
+          <option value="haruka">ハルカ</option>
+          <option value="teacher_sakamoto">サカモト先生</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="accuse-motive">2. 動機は何ですか？（アオイの絵に描かれていた秘密など）</label>
+        <textarea id="accuse-motive" rows="2" placeholder="例: 被害者に借金を督促されており、金銭トラブルを隠蔽するため。"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="accuse-trick">3. トリックと、ピンセットがゴミ箱にあった理由は？</label>
+        <textarea id="accuse-trick" rows="3" placeholder="例: 15:00の会議中に抜け出して現場へ侵入し、あらかじめ盗んでいた合鍵を使って絵を盗み出した。"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" class="btn-secondary">戻る</button>
+        <button id="modal-submit-btn" class="btn-primary">告発を実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

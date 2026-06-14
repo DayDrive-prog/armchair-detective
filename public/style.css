@@ -1,0 +1,1090 @@
+/* 全体設定 */
+:root {
+  --bg-primary: #f8f5f0;      /* 生成り色の紙 */
+  --bg-secondary: #efece6;    /* 少し落ち着いたベージュ */
+  --bg-tertiary: #e5e0d5;     /* インナー要素（さらに少し濃いベージュ） */
+  --accent-color: #9c5a3c;    /* 紅茶・テラコッタ（親しみやすい温かみのある赤茶色） */
+  --accent-color-hover: #b86f4c;
+  --text-primary: #1a1512;    /* より濃いビターチョコ（視認性を向上） */
+  --text-secondary: #5c5047;  /* より濃いアッシュブラウン */
+  --text-muted: #7a6e65;      /* より濃い補助テキスト */
+  --border-color: rgba(26, 21, 18, 0.12); /* 濃いブラウンに合わせた薄い境界線 */
+  --chat-user-bg: #e5e0d5;    /* ユーザー吹き出し（少し濃いベージュ） */
+  --chat-ai-bg: #ffffff;      /* 助手吹き出し（白） */
+  --shadow-deep: 0 16px 32px -16px rgba(26, 21, 18, 0.15);
+  --shadow-soft: 0 4px 12px rgba(26, 21, 18, 0.05);
+  
+  /* フォント定義：クリーンで現代的なゴシック調（サンセリフ） */
+  --font-serif: 'Montserrat', 'Noto Sans JP', sans-serif;
+  --font-sans: 'Montserrat', 'Noto Sans JP', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.8;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* スクロールバー */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(42, 36, 33, 0.15);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color);
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+/* ==========================================
+   ヘッダー (極めてミニマルでフラットなデザイン)
+   ========================================== */
+.main-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 10;
+}
+
+.header-title-area {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-subtitle {
+  font-family: var(--font-serif);
+  font-size: 0.75rem;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  color: var(--accent-color);
+}
+
+.header-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: 1px;
+  color: var(--text-primary);
+}
+
+.api-key-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8rem;
+}
+
+.api-key-container input {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 6px 12px;
+  border-radius: 2px;
+  width: 180px;
+  font-family: monospace;
+  font-size: 0.8rem;
+  transition: all 0.3s ease;
+}
+
+.api-key-container input:focus {
+  border-color: var(--accent-color);
+  outline: none;
+  background-color: var(--bg-secondary);
+}
+
+.api-key-container button {
+  background-color: transparent;
+  border: 1px solid var(--accent-color);
+  color: var(--accent-color);
+  padding: 6px 14px;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+}
+
+.api-key-container button:hover {
+  background-color: var(--accent-color);
+  color: var(--bg-primary);
+}
+
+/* スマホ用タブバー */
+.mobile-tabs-bar {
+  display: none;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 9;
+}
+
+.mobile-tabs-bar .tab-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 14px 0;
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.mobile-tabs-bar .tab-btn.active {
+  color: var(--accent-color);
+  background-color: rgba(255, 255, 255, 0.01);
+}
+
+.mobile-tabs-bar .tab-btn::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: transparent;
+  transition: background-color 0.3s;
+}
+
+.mobile-tabs-bar .tab-btn.active::after {
+  background-color: var(--accent-color);
+}
+
+.mobile-tabs-bar .tab-btn .tab-badge {
+  position: absolute;
+  top: 10px;
+  right: 12%;
+  width: 6px;
+  height: 6px;
+  background-color: var(--accent-color);
+  border-radius: 50%;
+}
+
+/* メインコンテンツ（2カラム） */
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ==========================================
+   左ペイン：捜査ボード
+   ========================================== */
+.board-pane {
+  flex: 1.1;
+  background-color: var(--bg-secondary);
+  border-right: 1px solid var(--border-color);
+  padding: 30px 40px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.pane-title {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  font-weight: 500;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.board-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.board-group {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.board-group h3 {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--accent-color);
+  letter-spacing: 1.5px;
+}
+
+/* ボード内のカードデザイン */
+.board-card {
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  padding: 20px;
+  box-shadow: var(--shadow-soft);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.board-card:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.case-summary-card {
+  border-left: 2px solid var(--accent-color);
+}
+
+.case-summary-card h3 {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+
+.case-summary-card p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+/* 容疑者リスト */
+.suspects-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.suspect-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.suspect-card .name {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.suspect-card .role {
+  font-size: 0.75rem;
+  color: var(--accent-color);
+  letter-spacing: 1px;
+}
+
+.suspect-card .alibi {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-color);
+  padding-top: 10px;
+  line-height: 1.6;
+}
+
+/* 証拠リスト */
+.evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.no-evidence-placeholder {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-color);
+  border-radius: 3px;
+  font-size: 0.85rem;
+}
+
+.evidence-card {
+  animation: unlock-shine 1s cubic-bezier(0.25, 1, 0.5, 1);
+  border-left: 2px solid var(--accent-color);
+}
+
+.evidence-card h4 {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.evidence-card .badge {
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  border: 1px solid var(--accent-color);
+  color: var(--accent-color);
+  padding: 1px 6px;
+  border-radius: 1px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+.evidence-card p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* 証拠解除時のシャインアニメーション */
+@keyframes unlock-shine {
+  0% {
+    border-color: var(--accent-color);
+    background-color: #ffffff;
+  }
+  100% {
+    border-color: var(--accent-color);
+    background-color: var(--bg-tertiary);
+  }
+}
+
+/* ==========================================
+   右ペイン：チャットターミナル
+   ========================================== */
+.chat-pane {
+  flex: 0.9;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-primary);
+  height: 100%;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.assistant-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.status-indicator.online {
+  background-color: var(--accent-color);
+  box-shadow: 0 0 6px var(--accent-color);
+}
+
+.status-text {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  letter-spacing: 0.5px;
+}
+
+.solve-btn {
+  background-color: transparent;
+  border: 1px solid var(--accent-color);
+  color: var(--accent-color);
+  font-weight: 400;
+  letter-spacing: 1px;
+  padding: 8px 18px;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.3s ease;
+}
+
+.solve-btn:hover {
+  background-color: var(--accent-color);
+  color: var(--bg-primary);
+}
+
+/* チャット履歴 */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.message {
+  display: flex;
+  max-width: 80%;
+  animation: message-appear 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.message.user {
+  align-self: flex-end;
+}
+
+.message.assistant {
+  align-self: flex-start;
+}
+
+.message.system-message {
+  align-self: center;
+  max-width: 100%;
+}
+
+.message-content {
+  padding: 14px 18px;
+  border-radius: 3px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.message.user .message-content {
+  background-color: var(--chat-user-bg);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+}
+
+.message.assistant .message-content {
+  background-color: var(--chat-ai-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.message.system-message .message-content {
+  background-color: var(--bg-secondary);
+  border: 1px dashed var(--border-color);
+  color: var(--text-secondary);
+  text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.8;
+  padding: 20px 25px;
+}
+
+.system-message-title {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--accent-color);
+  margin-bottom: 10px;
+  letter-spacing: 1.5px;
+}
+
+.system-message-body {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+
+@keyframes message-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* チャット入力 */
+.chat-input-area {
+  padding: 25px 30px;
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  gap: 15px;
+  align-items: flex-end;
+}
+
+.chat-input-area textarea {
+  flex: 1;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 12px 16px;
+  border-radius: 2px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  resize: none;
+  max-height: 100px;
+  transition: all 0.3s;
+}
+
+.chat-input-area textarea:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.send-btn {
+  background-color: transparent;
+  border: 1px solid var(--accent-color);
+  color: var(--accent-color);
+  padding: 10px 22px;
+  border-radius: 2px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s;
+  height: 44px;
+}
+
+.send-btn:hover {
+  background-color: var(--accent-color);
+  color: var(--bg-primary);
+}
+
+
+/* ==========================================
+   事前適性テスト (安全なスクロール可能レイアウト)
+   ========================================== */
+.pre-test-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--bg-primary);
+  z-index: 999;
+  padding: 20px;
+  overflow-y: auto;
+  display: block;
+}
+
+.pre-test-box {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  width: 100%;
+  max-width: 600px;
+  padding: 50px;
+  box-shadow: var(--shadow-deep);
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  margin: 40px auto;
+}
+
+.pre-test-subtitle {
+  font-family: var(--font-serif);
+  font-size: 0.75rem;
+  color: var(--accent-color);
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  text-align: center;
+}
+
+.pre-test-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.pre-test-intro {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: left;
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.question-group {
+  margin-bottom: 25px;
+}
+
+.question-text {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 15px;
+}
+
+.slider-container {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.slider-labelleft, .slider-labelright {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  width: 130px;
+  text-align: right;
+  pointer-events: none; /* テキストがタップを吸い取るのを防ぐ */
+}
+
+.slider-labelright {
+  text-align: left;
+}
+
+.pre-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: var(--bg-tertiary);
+  outline: none;
+}
+
+.pre-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--accent-color);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.pre-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.3);
+}
+
+.start-game-btn {
+  background-color: transparent;
+  border: 1px solid var(--accent-color);
+  color: var(--accent-color);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 2px;
+  padding: 14px 30px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+  align-self: center;
+  margin-top: 20px;
+}
+
+.start-game-btn:hover {
+  background-color: var(--accent-color);
+  color: var(--bg-primary);
+}
+
+
+/* ==========================================
+   診断結果リザルト画面 (安全なスクロール可能レイアウト)
+   ========================================== */
+.result-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(5, 7, 10, 0.98);
+  display: none;
+  z-index: 1000;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.result-box {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--accent-color);
+  border-radius: 4px;
+  width: 100%;
+  max-width: 650px;
+  padding: 50px;
+  box-shadow: var(--shadow-deep);
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  animation: slide-up 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+  margin: 40px auto;
+}
+
+.result-box-title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--accent-color);
+  text-align: center;
+  letter-spacing: 3px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 20px;
+}
+
+.detective-profile {
+  text-align: center;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  padding: 25px 30px;
+}
+
+.profile-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.profile-title {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 12px 0;
+}
+
+.profile-eval {
+  font-size: 0.85rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  text-align: left;
+  border-top: 1px solid var(--border-color);
+  padding-top: 20px;
+  margin-top: 15px;
+}
+
+/* 能力パラメータ */
+.stats-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.stats-container h3, .play-stats h3 {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.stat-name {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  width: 150px;
+  letter-spacing: 0.5px;
+}
+
+.stat-bar-bg {
+  flex: 1;
+  height: 4px;
+  background-color: var(--bg-primary);
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  background-color: var(--accent-color);
+  transition: width 1.5s cubic-bezier(0.1, 0.8, 0.3, 1);
+}
+
+.stat-val {
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: var(--accent-color);
+  width: 30px;
+  text-align: right;
+}
+
+/* 捜査スタッツ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.stat-box {
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  padding: 15px 10px;
+  text-align: center;
+}
+
+.stat-box-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.stat-box-val {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--accent-color);
+  margin: 5px 0;
+}
+
+.stat-box-compare {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+/* シェアエリア */
+.share-area {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 25px;
+}
+
+.share-area p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.share-area textarea {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 12px;
+  border-radius: 2px;
+  resize: none;
+  font-family: monospace;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.share-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* ==========================================
+   モーダル
+   ========================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(5, 7, 10, 0.85);
+  backdrop-filter: blur(2px);
+  z-index: 1001;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--accent-color);
+  border-radius: 4px;
+  width: 90%;
+  max-width: 500px;
+  padding: 35px;
+  box-shadow: var(--shadow-deep);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.modal-title {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  font-size: 1.4rem;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+}
+
+.modal-description {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.form-group select, .form-group textarea {
+  width: 100%;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 10px 12px;
+  border-radius: 2px;
+  font-size: 0.85rem;
+}
+
+.form-group select:focus, .form-group textarea:focus {
+  border-color: rgba(255, 255, 255, 0.15);
+  outline: none;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+/* ==========================================
+   スマートフォン最適化 (レスポンシブ)
+   ========================================== */
+@media (max-width: 768px) {
+  body {
+    font-size: 13px;
+  }
+
+  .main-header {
+    padding: 12px 20px;
+    gap: 8px;
+  }
+
+  .header-title {
+    font-size: 1.25rem;
+  }
+
+  .api-key-container {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 5px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 10px;
+  }
+
+  .api-key-container input {
+    width: 70%;
+  }
+
+  .mobile-tabs-bar {
+    display: flex;
+  }
+
+  .main-content {
+    position: relative;
+    height: calc(100% - 130px);
+  }
+
+  .board-pane, .chat-pane {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    display: none;
+  }
+
+  .board-pane.active, .chat-pane.active {
+    display: flex;
+    z-index: 2;
+  }
+
+  .board-pane {
+    padding: 20px;
+  }
+
+  .chat-messages {
+    padding: 20px;
+  }
+
+  .chat-input-area {
+    padding: 15px 20px;
+  }
+
+  /* スマホ適性テスト：スライダーのレスポンシブ配置 */
+  .pre-test-box {
+    padding: 30px 20px;
+    margin: 20px auto;
+  }
+
+  .slider-container {
+    flex-direction: row; /* 横並びを維持 */
+    gap: 10px;
+    align-items: center;
+  }
+
+  .slider-labelleft, .slider-labelright {
+    width: 75px;
+    font-size: 0.7rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .slider-labelright {
+    margin-top: 0; /* マージンハックを完全撤廃 */
+    text-align: center;
+  }
+
+  .start-game-btn {
+    width: 100%;
+  }
+
+  /* スマホ診断書 */
+  .result-box {
+    padding: 25px 20px;
+    margin: 20px auto;
+    max-height: none;
+  }
+
+  .result-box-title {
+    font-size: 1.5rem;
+  }
+
+  .profile-title {
+    font-size: 1.4rem;
+  }
+
+  .stat-name {
+    width: 90px;
+    font-size: 0.7rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .share-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .share-actions button {
+    width: 100%;
+  }
+}

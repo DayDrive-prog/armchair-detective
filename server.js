@@ -57,8 +57,10 @@ async function generateContentWithRetry(model, contents, retries = 3, delay = 15
       
       const isRateLimit = error.message.includes('429') || error.message.includes('ResourceExhausted') || (error.status === 429);
       const isServiceUnavailable = error.message.includes('503') || error.message.includes('ServiceUnavailable') || (error.status === 503);
+      // 一時的な通信切断やSDK内部のヘッダーパースエラー（DOMException等）も自動リトライ対象にする
+      const isPatternError = error.message.includes('expected pattern');
       
-      if ((isRateLimit || isServiceUnavailable) && attempt < retries) {
+      if ((isRateLimit || isServiceUnavailable || isPatternError) && attempt < retries) {
         const waitTime = delay * Math.pow(2.5, attempt - 1); // 1.5s, 3.75s, 9.375s
         console.log(`Waiting ${waitTime}ms before retry attempt ${attempt + 1}...`);
         await new Promise(resolve => setTimeout(resolve, waitTime));
@@ -82,10 +84,13 @@ app.post('/api/chat', chatLimiter, async (req, res) => {
   }
 
   // 使用するAPIキーの決定 (環境変数優先、なければリクエストからのフォールバック)
-  const api_key = process.env.GEMINI_API_KEY || apiKey;
+  let api_key = process.env.GEMINI_API_KEY || apiKey;
   if (!api_key) {
     return res.status(400).json({ error: 'APIキーが設定されていません。画面上部からAPIキーを入力して「Save」してください。' });
   }
+
+  // キーの前後にある不要な空白や改行コードを取り除く（TypeError: The string did not match the expected pattern の防止）
+  api_key = api_key.trim().replace(/[\r\n]/g, '');
 
   // 会話履歴の切り詰め (最大16件、過去8往復分)
   let processedHistory = [];
